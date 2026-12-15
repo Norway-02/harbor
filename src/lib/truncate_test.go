@@ -42,6 +42,16 @@ func TestTruncate(t *testing.T) {
 	assert.Equal("a#123", Truncate(str, suffix, n))
 }
 
+func TestTruncatePreservesUTF8BeforeSuffix(t *testing.T) {
+	assert.Equal(t, "ab#42", Truncate("ab世界", "#42", 7))
+	assert.Equal(t, "ab世#42", Truncate("ab世界", "#42", 8))
+	assert.Equal(t, "#42", Truncate("🚀rocket", "#42", 6))
+	assert.Equal(t, "#42", Truncate("abc", "#42", 3))
+	assert.Equal(t, "#", Truncate("abc", "#世", 2))
+	assert.Empty(t, Truncate("abc", "#42", 0))
+	assert.Empty(t, Truncate("abc", "#42", -1))
+}
+
 func TestTruncateUTF8(t *testing.T) {
 	assert := assert.New(t)
 
